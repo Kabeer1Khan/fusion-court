@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #04090f;
+  --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html { scroll-behavior: smooth; background: var(--color-ink); }
+html.lenis, html.lenis body { scroll-behavior: auto !important; }
+body { margin: 0; font-family: var(--font-sans); background: var(--color-ink); color: #eaf9fc; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+section[id], footer[id] { scroll-margin-top: 4.5rem; }
+:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+
+/* hero overlays: dark on the text side, lighter on the court */
+.hero-scrim {
+  background:
+    linear-gradient(90deg, rgba(2,9,13,.92) 0%, rgba(2,9,13,.62) 28%, rgba(2,9,13,.04) 58%, rgba(2,9,13,.3) 100%),
+    linear-gradient(180deg, rgba(2,9,13,.85) 0%, rgba(2,9,13,0) 22%, rgba(2,9,13,0) 68%, rgba(2,9,13,.92) 100%);
+}
+@media (max-width: 1023px) {
+  .hero-scrim {
+    background: linear-gradient(180deg, rgba(2,9,13,.7) 0%, rgba(2,9,13,0) 18%, rgba(2,9,13,0) 36%, rgba(2,9,13,.9) 58%, rgba(2,9,13,.96) 100%);
+  }
+  }
+
+.glass {
+  background: linear-gradient(145deg, rgba(10,70,84,.5), rgba(4,24,32,.58));
+  border: 1px solid rgba(34,211,238,.32);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 0 44px rgba(0,229,255,.09), inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* entrance animation, starts when the loader finishes (html[data-ready]) */
+.reveal { opacity: 0; transform: translateY(18px); }
+html[data-ready] .reveal { animation: rise .85s cubic-bezier(.2,.7,.2,1) var(--d, 0ms) forwards; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(9px); opacity: 0; } }
+@keyframes pulse-soft { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, html[data-ready] .reveal { opacity: 1; transform: none; animation: none; }
+  .wheel-dot, .pulse-soft { animation: none !important; }
+}
+
+/* breath-on-glass frost over the hero (fades out while scrolling) + soft blur on the side borders in the arena stage */
+.frost {
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, transparent 58%, #000 100%), linear-gradient(180deg, #000 80%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 72% 68% at 50% 50%, transparent 58%, #000 100%), linear-gradient(180deg, #000 80%, transparent 100%);
+  mask-composite: intersect;
+  opacity: calc(1 - var(--p, 0));
+}
+.hero-scrim {
+  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+  opacity: calc(1 - var(--p, 0) * .6);
+}
+.edge-blur { background: linear-gradient(90deg, rgba(4,9,15,.5), rgba(4,9,15,0) 26%, rgba(4,9,15,0) 74%, rgba(4,9,15,.4)); }
+.edge-blur::before, .edge-blur::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 26%;
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+}
+.edge-blur::before { left: 0; -webkit-mask-image: linear-gradient(90deg, #000, transparent); mask-image: linear-gradient(90deg, #000, transparent); }
+.edge-blur::after { right: 0; -webkit-mask-image: linear-gradient(270deg, #000, transparent); mask-image: linear-gradient(270deg, #000, transparent); }
+html[data-stage="hero"] .edge-blur { display: none; }
+html[data-stage="arena"] .frost { display: none; }
+.card-glass {
+  background: linear-gradient(150deg, rgba(14,40,52,.8), rgba(6,20,28,.74));
+  border: 1px solid rgba(120,220,240,.2);
+  transition: transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.card-glass:hover, .card-glass:focus-visible { border-color: rgba(103,232,249,.75); background: linear-gradient(150deg, rgba(20,70,86,.85), rgba(8,30,40,.8)); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 24px rgba(34,211,238,.18); }
+html.locked, html.locked body { overflow: hidden; }
